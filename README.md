@@ -1,54 +1,47 @@
-# 🚀 Minas CLI
+# Minas CLI
 
-**Minas** is a zero-configuration, secure Network Attached Storage (NAS) application that you can launch instantly from your terminal. It allows you to securely share and manage your local files over the internet with zero network setup.
+**Minas** is a small, password-protected file server you start from the terminal. It serves a folder on
+your machine through a web dashboard and opens a public tunnel URL, so you can reach the files from
+another device without setting up port forwarding.
 
-## ✨ Features
+## Features
 
-- **Zero Config**: No port forwarding or complex network setup required.
-- **Secure Tunnel**: Automatically uses an SSH tunnel to create a secure public URL.
-- **Instant Access**: Prints a QR Code in the terminal for immediate mobile access.
-- **Protected**: Password-protected access with JWT session management.
-- **Rate Limited**: Built-in login rate-limiting to prevent brute force attacks.
-- **Large File Support**: Safely upload files up to 10GB per request.
-- **Mobile Friendly**: Modern, responsive, glassmorphic web dashboard.
-- **File Management**: Upload, download, create folders, and delete files from anywhere.
+- **No network setup**: starts an SSH reverse tunnel through [localhost.run](https://localhost.run)
+  and prints the public URL.
+- **QR code**: the public URL is also printed as a QR code in the terminal for opening on a phone.
+- **Password login**: one master password; sessions use JWTs that expire after 7 days.
+- **Login rate limit**: at most 20 login attempts per 15 minutes per client.
+- **File management**: upload (up to 10 GB per file), download, preview, create folders and delete
+  files from the web dashboard.
+- **Responsive web dashboard** that works on phones and desktops.
 
-## 🚀 Quick Start
+## Quick Start
 
-Launch Minas directly without installing using `npx`:
+Minas needs Node.js and the `ssh` client on your `PATH` (for the tunnel).
 
 ```bash
-npx minas-cli
+npx minas-cli config password   # set the master password (stored as a bcrypt hash)
+npx minas-cli                   # start the server and the tunnel
 ```
-*Note: On your first run, you will be prompted to set up a master password.*
+
+If no password is set, `minas-cli` exits and asks you to run `minas-cli config password` first.
 
 Once started:
-1. **Copy the URL** or **Scan the QR Code** printed in your terminal.
-2. **Access your files** securely from anywhere in the world!
+1. Open the **Public URL** or scan the QR code printed in your terminal.
+2. Log in with the master password.
 
-## 🛠️ Installation (Global)
+Minas keeps its config (`.minas-cli.config.json`) and, by default, the shared files (`storage/`) in the
+directory you start it from. The server listens on port 3000; set `PORT` to change it.
 
-If you want to use it frequently, you can install it globally to your system:
+## Installation (Global)
 
 ```bash
 npm install -g minas-cli
-```
-
-### Setup Master Password
-
-Before starting the server, configure your master password:
-
-```bash
 minas-cli config password
-```
-
-### Start the Server
-
-```bash
 minas-cli
 ```
 
-## 💻 Local Development
+## Local Development
 
 1. Clone the repository:
    ```bash
@@ -64,14 +57,24 @@ minas-cli
    npm run dev
    ```
 
-## 🔒 Security
+## Security
 
-- Your password is never stored in plain text (hashed via `bcrypt`).
-- All file operations are protected by secure JWT authentication.
-- Detailed Content Security Policy (CSP) headers enabled via Helmet.
-- Strict path sanitization limits access to prevent directory traversal attacks.
-- Only the configured storage directory is exposed.
+What Minas does:
 
-## 📄 License
+- The master password is stored only as a bcrypt hash (`bcryptjs`), and must be at least 4 characters.
+- Every file API call requires a signed JWT, issued at login and valid for 7 days.
+- The login endpoint is rate limited (20 attempts per 15 minutes).
+- File paths from requests are resolved (including symlinks) and rejected if they point outside the
+  configured storage folder.
+- HTTP security headers, including a Content Security Policy, are set with `helmet`.
+
+What to keep in mind:
+
+- The public URL is provided by a third-party tunnel service. By default traffic goes through
+  localhost.run over SSH; `src/tunnel.js` also contains localtunnel and ngrok back ends. Anyone who
+  has the URL can reach the login page, so use a strong password.
+- Minas has not had an independent security review. Do not use it to expose sensitive data.
+
+## License
 
 ISC License
