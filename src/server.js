@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fileUpload from 'express-fileupload';
@@ -31,7 +30,8 @@ export async function startServer() {
         }
     }));
 
-    app.use(cors());
+    // The web UI is served from this same origin, so no CORS headers are sent:
+    // other websites cannot call the API from a visitor's browser.
     app.use(express.json());
     app.use(fileUpload({
         limits: { fileSize: 10 * 1024 * 1024 * 1024 }, // 10GB limit

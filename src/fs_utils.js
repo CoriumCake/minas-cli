@@ -27,25 +27,42 @@ export async function validatePath(userPath) {
     const root = await getNasRoot();
     if (!root) throw new Error('NAS Root not configured');
 
-    if (userPath.includes('\0')) {
+    if (typeof userPath !== 'string' || userPath.includes('\0')) {
         throw new Error('Access denied: Invalid characters detected');
     }
 
-    // Normalize path to handle both absolute and relative inputs safely
-    const normalizedTarget = path.join(root, userPath);
-    const resolvedTarget = path.resolve(normalizedTarget);
-    const resolvedRoot = path.resolve(root);
+    const resolvedRoot = await fs.realpath(path.resolve(root));
+    const resolvedTarget = path.resolve(resolvedRoot, '.' + path.sep + userPath);
 
-    if (!resolvedTarget.startsWith(resolvedRoot)) {
+    if (!isInside(resolvedRoot, resolvedTarget)) {
         throw new Error('Access denied: Directory traversal detected');
+    }
+
+    // Follow symlinks: the real location of the nearest existing ancestor
+    // must also stay inside the NAS root.
+    let existing = resolvedTarget;
+    while (true) {
+        try {
+            const real = await fs.realpath(existing);
+            if (!isInside(resolvedRoot, real)) {
+                throw new Error('Access denied: Path leaves the NAS folder');
+            }
+            break;
+        } catch (err) {
+            if (err.code !== 'ENOENT') throw err;
+            const parent = path.dirname(existing);
+            if (parent === existing) break;
+            existing = parent;
+        }
     }
 
     return resolvedTarget;
 }
 
-
-
-
+function isInside(root, target) {
+    const rel = path.relative(root, target);
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
 
 export async function calculateHash(filePath) {
     const fileBuffer = await fs.readFile(filePath);
@@ -88,6 +105,10 @@ export async function listDirectory(safePath) {
 }
 
 export async function deleteItem(safePath) {
+    const root = await getNasRoot();
+    if (root && path.resolve(safePath) === await fs.realpath(path.resolve(root))) {
+        throw new Error('Access denied: Cannot delete the NAS root');
+    }
     const stats = await fs.stat(safePath);
     if (stats.isDirectory()) {
         await fs.rm(safePath, { recursive: true, force: true });

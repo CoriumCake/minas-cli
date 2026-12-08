@@ -12,7 +12,7 @@ export async function comparePassword(password, hash) {
 
 export async function generateToken(payload) {
     const secret = await getJwtSecret();
-    return jwt.sign(payload, secret, { expiresIn: '365d' });
+    return jwt.sign(payload, secret, { expiresIn: '7d' });
 }
 
 export async function requireAuth(req, res, next) {

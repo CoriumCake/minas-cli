@@ -26,7 +26,7 @@ async function setupSshTunnel(port, accessPass) {
     console.log(chalk.dim('  Setting up Secure SSH tunnel (localhost.run)...'));
     return new Promise((resolve) => {
         const ssh = spawn('ssh', [
-            '-o', 'StrictHostKeyChecking=no',
+            '-o', 'StrictHostKeyChecking=accept-new',
             '-o', 'ServerAliveInterval=60',
             '-R', `80:127.0.0.1:${port}`,
             'nokey@localhost.run'
@@ -113,7 +113,7 @@ export async function setupTunnel(port, accessPass, config = {}) {
     if (provider === 'localtunnel') {
         tunnelRes = await setupLocaltunnel(port, accessPass, subdomain);
     } else if (provider === 'ngrok') {
-        tunnelRes = await setupNgrok(port, accessPass, ngrokToken, subdomain.includes('.') ? subdomain : null);
+        tunnelRes = await setupNgrok(port, accessPass, ngrokToken, subdomain?.includes('.') ? subdomain : null);
     } else {
         tunnelRes = await setupSshTunnel(port, accessPass);
     }
