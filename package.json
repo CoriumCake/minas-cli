@@ -19,7 +19,7 @@
     "storage",
     "remote-access"
   ],
-  "author": "",
+  "author": "CoriumCake",
   "license": "ISC",
   "dependencies": {
     "@ngrok/ngrok": "^1.7.0",
@@ -34,7 +34,6 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "localtunnel": "^2.0.2",
-    "ngrok": "^5.0.0-beta.2",
     "open": "^11.0.0",
     "public-ip": "^8.0.0",
     "qrcode-terminal": "^0.12.0",
