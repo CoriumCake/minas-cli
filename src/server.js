@@ -53,8 +53,9 @@ export async function startServer() {
     app.use('/api/auth', authRouter);
     app.use('/api/fs', fsRouter);
 
-    // Serve static files from 'public' directory
-    app.use(express.static(path.join(process.cwd(), 'public')));
+    // Serve the dashboard from the package's own public folder, so it works
+    // from any working directory (including `npx minas-cli`).
+    app.use(express.static(path.join(__dirname, '..', 'public')));
 
     // Basic API ping
     app.get('/api/ping', (req, res) => {

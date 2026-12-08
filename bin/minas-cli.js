@@ -109,7 +109,7 @@ program
 
         } catch (error) {
             if (error.message.includes('EADDRINUSE')) {
-                console.error(chalk.red('\n  ❌ Error: Port 3000 is already in use!'));
+                console.error(chalk.red(`\n  ❌ Error: Port ${process.env.PORT || 3000} is already in use!`));
                 console.log(chalk.dim('  Please close the other application or previous Minas instance and try again.\n'));
             } else {
                 console.error(chalk.red('Failed to start Minas:'), error.message);
